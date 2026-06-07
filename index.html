@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css"
+    />
+  </head>
+  <body>
+    <ion-router>
+      <ion-route url="/" component="page-one"></ion-route>
+      <ion-route url="/:id" component="page-two"></ion-route>
+    </ion-router>
+    <ion-router-outlet></ion-router-outlet>
+  </body>
+
+  <script>
+    class PageOne extends HTMLElement {
+      data = [];
+
+      connectedCallback() {
+        this.innerHTML = `
+          <ion-header mode="ios">
+            <ion-toolbar>
+              <ion-title>Umamusume</ion-title>
+            </ion-toolbar>
+          </ion-header>
+          <ion-content class="ion-padding" mode="ios">
+            <ion-grid></ion-grid>
+            <ion-infinite-scroll>
+              <ion-infinite-scroll-content></ion-infinite-scroll-content>
+            </ion-infinite-scroll>
+          </ion-content>
+        `;
+
+        const infiniteScroll = document.querySelector("ion-infinite-scroll");
+        infiniteScroll.addEventListener("ionInfinite", (event) => {
+          setTimeout(() => {
+            this.generateItems();
+            event.target.complete();
+          }, 500);
+        });
+
+        fetch("https://umapyoi.net/api/v1/character/list")
+          .then((response) => response.json())
+          .then((data) => {
+            this.data = data;
+            this.generateItems();
+          });
+      }
+
+      generateItems() {
+        const grid = document.querySelector("ion-grid");
+
+        for (let j = 0; j < 3; j++) {
+          const count = grid.childElementCount * 4;
+          const total = count + 4;
+
+          const row = document.createElement("ion-row");
+
+          for (let i = count; i < total; i++) {
+            row.innerHTML += `
+              <ion-col>
+                <ion-router-link href="#/${this.data[i].id}">
+                  <ion-card>
+                    <img src="${this.data[i].thumb_img}" alt="${this.data[i].name_en}" style="background-color: ${this.data[i].color_main};"/>
+
+                    <ion-card-header>
+                      <ion-card-title>${this.data[i].name_en}</ion-card-title>
+                      <ion-card-subtitle>${this.data[i].category_label_en}</ion-card-subtitle>
+                    </ion-card-header>
+                  </ion-card>
+                </ion-router-link>
+              </ion-col>
+          `;
+          }
+
+          grid.appendChild(row);
+        }
+      }
+    }
+
+    class PageTwo extends HTMLElement {
+      connectedCallback() {
+        this.innerHTML = `
+          <ion-header mode="ios">
+            <ion-toolbar>
+              <ion-buttons slot="start">
+                <ion-back-button default-href="/"></ion-back-button>
+              </ion-buttons>
+              <ion-title id="title-two"></ion-title>
+            </ion-toolbar>
+          </ion-header>
+          <ion-content class="ion-padding" mode="ios" color="light">
+            <ion-list inset="true" id="content-two">
+            <ion-list>
+          </ion-content>
+        `;
+
+        const page = document.querySelector("page-two");
+        const id = page.id;
+
+        const title = document.getElementById("title-two");
+        const content = document.getElementById("content-two");
+
+        fetch(`https://umapyoi.net/api/v1/character/${id}`)
+          .then((response) => response.json())
+          .then((data) => {
+            title.textContent = data.name_en;
+            content.innerHTML = `
+              <div class="hero">
+                <img src="${data.sns_header}" width="100%">
+              </div>
+
+              <ion-card>
+                <ion-card-content>
+                  <div style="text-align:center">
+                    <img
+                      src="${data.sns_icon}"
+                      style="width:120px;height:120px;border-radius:50%"
+                    >
+
+                    <h2>${data.name_jp}</h2>
+                    <p>${data.slogan}</p>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+
+              <ion-card>
+                <ion-card-header>
+                  <ion-card-title>Perfil</ion-card-title>
+                </ion-card-header>
+
+                <ion-card-content>
+                  ${data.profile}
+                </ion-card-content>
+              </ion-card>
+
+              <ion-card>
+                <ion-card-header>
+                  <ion-card-title>Información</ion-card-title>
+                </ion-card-header>
+
+                <ion-card-content>
+                  <p><b>Altura:</b> ${data.height} cm</p>
+                  <p><b>Peso:</b> ${data.weight}</p>
+                  <p><b>Grado:</b> ${data.grade}</p>
+                  <p><b>Residencia:</b> ${data.residence}</p>
+                  <p><b>Cumpleaños:</b> ${data.birth_day}/${data.birth_month}</p>
+                  <p><b>Talla:</b> ${data.shoe_size}</p>
+                </ion-card-content>
+              </ion-card>
+
+              <ion-card>
+                <ion-card-header>
+                  <ion-card-title>Fortalezas</ion-card-title>
+                </ion-card-header>
+
+                <ion-card-content>
+                  ${data.strengths}
+                </ion-card-content>
+              </ion-card>
+
+              <ion-card>
+                <ion-card-header>
+                  <ion-card-title>Debilidades</ion-card-title>
+                </ion-card-header>
+
+                <ion-card-content>
+                  ${data.weaknesses}
+                </ion-card-content>
+              </ion-card>
+
+              <ion-card>
+                <ion-card-header>
+                  <ion-card-title>Curiosidades</ion-card-title>
+                </ion-card-header>
+
+                <ion-card-content>
+                  <p><b>Orejas:</b> ${data.ears_fact}</p>
+                  <p><b>Cola:</b> ${data.tail_fact}</p>
+                  <p><b>Familia:</b> ${data.family_fact}</p>
+                </ion-card-content>
+              </ion-card>
+
+              <ion-button
+                expand="block"
+                onclick="new Audio('${data.voice}').play()"
+              >
+                Escuchar voz
+              </ion-button>
+            `;
+          });
+      }
+    }
+
+    customElements.define("page-one", PageOne);
+    customElements.define("page-two", PageTwo);
+  </script>
+
+  <style>
+    ion-card {
+      height: 100%;
+    }
+  </style>
+</html>
